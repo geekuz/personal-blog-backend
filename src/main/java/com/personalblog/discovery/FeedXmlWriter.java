@@ -20,6 +20,7 @@ final class FeedXmlWriter {
         "/projects/otabek-dev",
         "/projects/java-load-balancer",
         "/projects/build-your-own-sort",
+        "/projects/huffman-compression",
         "/about",
         "/contact"
     );
