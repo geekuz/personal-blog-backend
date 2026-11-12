@@ -1,0 +1,14 @@
+[Unit]
+Description=Back up the personal blog PostgreSQL database
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=deploy
+Group=deploy
+WorkingDirectory=/opt/personal-blog
+ExecStart=/opt/personal-blog/scripts/backup-postgres.sh
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

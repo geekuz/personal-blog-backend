@@ -1,0 +1,8 @@
+.git
+.github
+.env*
+.idea
+deploy/contabo/backups
+target
+*.iml
+*.log
