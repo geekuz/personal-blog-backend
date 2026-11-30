@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the personal blog database backup every night
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 UTC
+RandomizedDelaySec=15m
+Persistent=true
+Unit=personal-blog-backup.service
+
+[Install]
+WantedBy=timers.target

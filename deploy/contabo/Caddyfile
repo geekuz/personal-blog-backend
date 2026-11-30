@@ -1,0 +1,54 @@
+{
+	email {$ACME_EMAIL}
+	admin off
+}
+
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), geolocation=(), microphone=()"
+		-Server
+	}
+	encode zstd gzip
+}
+
+{$WWW_DOMAIN} {
+	redir https://{$PRIMARY_DOMAIN}{uri} permanent
+}
+
+{$API_DOMAIN} {
+	import security_headers
+	reverse_proxy backend:8080
+}
+
+{$PRIMARY_DOMAIN} {
+	import security_headers
+
+	@preview {
+		path_regexp blog_post ^/blog/([^/]+)/?$
+		header_regexp preview_agent User-Agent (?i)(facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|Discordbot|WhatsApp|LinkedInBot|redditbot|Mastodon|Embedly|SkypeUriPreview|Pinterestbot|vkShare|Iframely|Bluesky)
+	}
+	handle @preview {
+		rewrite * /share/blog/{re.blog_post.1}
+		reverse_proxy backend:8080
+	}
+
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+
+	handle /feed.xml {
+		reverse_proxy backend:8080
+	}
+
+	handle /sitemap.xml {
+		reverse_proxy backend:8080
+	}
+
+	handle {
+		reverse_proxy frontend:8080
+	}
+}
