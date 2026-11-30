@@ -15,7 +15,9 @@ stable for seven days and a backup restoration has succeeded.
 
 Use Ubuntu 24.04 LTS with an SSH key. Before deploying the application:
 
-1. Create a non-root `deploy` user and add it to the `docker` group.
+1. Use the non-root `ubuntu` administrator and add it to the `docker` group.
+   Membership in this group is effectively root-level access, so do not add
+   application service accounts or untrusted users.
 2. Disable SSH password authentication and direct root login only after the new
    key-based session has been tested in a second terminal.
 3. Allow only SSH, HTTP, and HTTPS through the host and Contabo firewalls.
@@ -28,12 +30,13 @@ history.
 
 ## 2. Install the deployment files
 
-Copy this directory to `/opt/personal-blog`, owned by `deploy`:
+Copy this directory to `/opt/personal-blog`, owned by `ubuntu` and restricted
+to the Docker operators group:
 
 ```bash
-sudo install -d -o deploy -g deploy -m 0750 /opt/personal-blog
+sudo install -d -o ubuntu -g docker -m 0750 /opt/personal-blog
 sudo cp -a deploy/contabo/. /opt/personal-blog/
-sudo chown -R deploy:deploy /opt/personal-blog
+sudo chown -R ubuntu:docker /opt/personal-blog
 cp /opt/personal-blog/.env.example /opt/personal-blog/.env
 chmod 0600 /opt/personal-blog/.env
 ```
