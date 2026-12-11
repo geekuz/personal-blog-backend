@@ -5,10 +5,20 @@ After=docker.service
 
 [Service]
 Type=oneshot
-User=deploy
-Group=deploy
+User=ubuntu
+Group=docker
 WorkingDirectory=/opt/personal-blog
 ExecStart=/opt/personal-blog/scripts/backup-postgres.sh
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/opt/personal-blog/backups
+CacheDirectory=personal-blog-restic
+CacheDirectoryMode=0700
+Environment=RESTIC_CACHE_DIR=/var/cache/personal-blog-restic
+Environment=DOCKER_CONFIG=/tmp/docker-config
 Nice=10
 IOSchedulingClass=best-effort
 IOSchedulingPriority=7
