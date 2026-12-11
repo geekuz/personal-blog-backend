@@ -38,8 +38,19 @@ if grep -q '^RESTIC_REPOSITORY=.' "${env_file}"; then
   # The production .env is owner-readable only and uses shell-compatible values.
   source "${env_file}"
   set +a
+
+  for required_name in RESTIC_REPOSITORY RESTIC_PASSWORD AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+    required_value="${!required_name:-}"
+    if [[ -z "${required_value}" || "${required_value}" == *REPLACE* ]]; then
+      echo "${required_name} is not configured" >&2
+      exit 1
+    fi
+  done
+
   restic backup "${dump_file}" "${dump_file}.sha256"
   restic forget --prune --keep-daily 7 --keep-weekly 4 --keep-monthly 6
+  rm -f "${dump_file}" "${dump_file}.sha256"
+  echo "Created, verified, and uploaded ${dump_file}"
+else
+  echo "Created and verified ${dump_file}"
 fi
-
-echo "Created and verified ${dump_file}"
